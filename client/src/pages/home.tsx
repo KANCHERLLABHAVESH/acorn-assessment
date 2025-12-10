@@ -3,11 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, Trophy, Zap, MapPin } from "lucide-react";
-import { heroAsset, courts } from "@/lib/mockData";
+import { heroAsset } from "@/lib/mockData";
+import { useData } from "@/lib/data-provider";
 import CourtCard from "@/components/court-card";
 import { Badge } from "@/components/ui/badge";
 
 export default function Home() {
+  const { courts } = useData();
   const featuredCourts = courts.slice(0, 3);
 
   return (

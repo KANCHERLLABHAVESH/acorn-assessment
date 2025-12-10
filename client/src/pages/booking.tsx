@@ -1,6 +1,6 @@
 import Layout from "@/components/layout";
 import { useRoute, Link } from "wouter";
-import { courts, coaches, equipment, pricingRules } from "@/lib/mockData";
+import { useData } from "@/lib/data-provider";
 import { useState, useMemo } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ const TIME_SLOTS = [
 
 export default function Booking() {
   const [, params] = useRoute("/book/:id");
+  const { courts, coaches, equipment, pricingRules } = useData();
   const courtId = params?.id;
   const court = courts.find(c => c.id === courtId);
   const { toast } = useToast();

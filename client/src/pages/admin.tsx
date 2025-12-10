@@ -1,32 +1,189 @@
 import Layout from "@/components/layout";
-import { courts, coaches, equipment, pricingRules } from "@/lib/mockData";
+import { useData } from "@/lib/data-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, Edit2, Trash2, TrendingUp, Users, Package, Settings, Circle } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { Redirect } from "wouter";
+import { Court, Coach, Equipment, PricingRule } from "@/lib/mockData";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Admin() {
   const { isAdmin } = useAuth();
-  // Local state for coaches to simulate availability toggling
-  const [localCoaches, setLocalCoaches] = useState(coaches);
+  const { 
+    courts, coaches, equipment, pricingRules,
+    updateCourt, addCourt, deleteCourt,
+    updateCoach, addCoach, deleteCoach,
+    updateEquipment, addEquipment, deleteEquipment,
+    updatePricingRule, addPricingRule, deletePricingRule
+  } = useData();
+
+  const [activeTab, setActiveTab] = useState("courts");
+
+  // Generic Edit States
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAddMode, setIsAddMode] = useState(false);
 
   if (!isAdmin) {
     return <Redirect to="/login" />;
   }
 
-  const toggleCoachAvailability = (id: string) => {
-    setLocalCoaches(prev => prev.map(coach => 
-      coach.id === id ? { ...coach, isAvailable: !coach.isAvailable } : coach
-    ));
-    // In a real app, this would be an API call
-    // Updating the mock data reference for other components (hack for prototype)
-    const coachIndex = coaches.findIndex(c => c.id === id);
-    if (coachIndex !== -1) {
-      coaches[coachIndex].isAvailable = !coaches[coachIndex].isAvailable;
+  const openEdit = (item: any) => {
+    setEditingItem(item);
+    setIsAddMode(false);
+    setIsDialogOpen(true);
+  };
+
+  const openAdd = () => {
+    setEditingItem({});
+    setIsAddMode(true);
+    setIsDialogOpen(true);
+  };
+
+  const handleSave = () => {
+    if (activeTab === "courts") {
+      if (isAddMode) {
+        addCourt({ ...editingItem, id: `c${Date.now()}`, image: editingItem.image || "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&q=80&w=800" } as Court);
+      } else {
+        updateCourt(editingItem);
+      }
+    } else if (activeTab === "coaches") {
+      if (isAddMode) {
+        addCoach({ ...editingItem, id: `coach${Date.now()}`, isAvailable: true, image: editingItem.image || "https://images.unsplash.com/photo-1633332755192-727a05c4013d?auto=format&fit=crop&q=80&w=200&h=200" } as Coach);
+      } else {
+        updateCoach(editingItem);
+      }
+    } else if (activeTab === "equipment") {
+      if (isAddMode) {
+        addEquipment({ ...editingItem, id: `eq${Date.now()}` } as Equipment);
+      } else {
+        updateEquipment(editingItem);
+      }
+    } else if (activeTab === "pricing") {
+      if (isAddMode) {
+        addPricingRule({ ...editingItem, id: `pr${Date.now()}` } as PricingRule);
+      } else {
+        updatePricingRule(editingItem);
+      }
+    }
+    setIsDialogOpen(false);
+  };
+
+  const renderDialogContent = () => {
+    switch (activeTab) {
+      case "courts":
+        return (
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Name</Label>
+              <Input className="col-span-3" value={editingItem?.name || ""} onChange={e => setEditingItem({...editingItem, name: e.target.value})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Price/Hr</Label>
+              <Input type="number" className="col-span-3" value={editingItem?.basePrice || ""} onChange={e => setEditingItem({...editingItem, basePrice: parseFloat(e.target.value)})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Type</Label>
+              <Select value={editingItem?.type || "Badminton"} onValueChange={v => setEditingItem({...editingItem, type: v})}>
+                 <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
+                 <SelectContent><SelectItem value="Badminton">Badminton</SelectItem></SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Setting</Label>
+               <div className="flex items-center gap-2 col-span-3">
+                  <Switch checked={editingItem?.isIndoor || false} onCheckedChange={c => setEditingItem({...editingItem, isIndoor: c})} />
+                  <span>{editingItem?.isIndoor ? "Indoor" : "Outdoor"}</span>
+               </div>
+            </div>
+          </div>
+        );
+      case "coaches":
+        return (
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Name</Label>
+              <Input className="col-span-3" value={editingItem?.name || ""} onChange={e => setEditingItem({...editingItem, name: e.target.value})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Rate/Hr</Label>
+              <Input type="number" className="col-span-3" value={editingItem?.hourlyRate || ""} onChange={e => setEditingItem({...editingItem, hourlyRate: parseFloat(e.target.value)})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Specialty</Label>
+              <Select value={editingItem?.specialty || "Badminton"} onValueChange={v => setEditingItem({...editingItem, specialty: v})}>
+                 <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
+                 <SelectContent><SelectItem value="Badminton">Badminton</SelectItem></SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+      case "equipment":
+        return (
+           <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Name</Label>
+              <Input className="col-span-3" value={editingItem?.name || ""} onChange={e => setEditingItem({...editingItem, name: e.target.value})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Price</Label>
+              <Input type="number" className="col-span-3" value={editingItem?.price || ""} onChange={e => setEditingItem({...editingItem, price: parseFloat(e.target.value)})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Type</Label>
+               <Select value={editingItem?.type || "Racket"} onValueChange={v => setEditingItem({...editingItem, type: v})}>
+                 <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
+                 <SelectContent>
+                    <SelectItem value="Racket">Racket</SelectItem>
+                    <SelectItem value="Shoes">Shoes</SelectItem>
+                    <SelectItem value="Shuttlecock">Shuttlecock</SelectItem>
+                 </SelectContent>
+              </Select>
+            </div>
+          </div>
+        );
+      case "pricing":
+         return (
+           <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Rule Name</Label>
+              <Input className="col-span-3" value={editingItem?.name || ""} onChange={e => setEditingItem({...editingItem, name: e.target.value})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Condition</Label>
+               <Select value={editingItem?.condition || "weekend"} onValueChange={v => setEditingItem({...editingItem, condition: v})}>
+                 <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
+                 <SelectContent>
+                    <SelectItem value="weekend">Weekend</SelectItem>
+                    <SelectItem value="peak_hours">Peak Hours</SelectItem>
+                    <SelectItem value="holiday">Holiday</SelectItem>
+                 </SelectContent>
+              </Select>
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Type</Label>
+               <Select value={editingItem?.type || "multiplier"} onValueChange={v => setEditingItem({...editingItem, type: v})}>
+                 <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
+                 <SelectContent>
+                    <SelectItem value="multiplier">Multiplier</SelectItem>
+                    <SelectItem value="fixed">Fixed Add-on</SelectItem>
+                 </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Value</Label>
+              <Input type="number" className="col-span-3" value={editingItem?.value || ""} onChange={e => setEditingItem({...editingItem, value: parseFloat(e.target.value)})} />
+            </div>
+          </div>
+         );
+      default: return null;
     }
   };
 
@@ -38,12 +195,25 @@ export default function Admin() {
             <h1 className="text-3xl font-bold">Admin Dashboard</h1>
             <p className="text-muted-foreground">Manage courts, resources, and pricing rules.</p>
           </div>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" /> Add New Item
+          <Button onClick={openAdd}>
+            <Plus className="h-4 w-4 mr-2" /> Add New {activeTab.slice(0, -1)}
           </Button>
         </div>
 
-        <Tabs defaultValue="coaches" className="space-y-6">
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{isAddMode ? "Add New" : "Edit"} {activeTab.slice(0, -1)}</DialogTitle>
+              <DialogDescription>Make changes to the item here. Click save when you're done.</DialogDescription>
+            </DialogHeader>
+            {renderDialogContent()}
+            <DialogFooter>
+              <Button onClick={handleSave}>Save changes</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 lg:w-[400px]">
             <TabsTrigger value="courts">Courts</TabsTrigger>
             <TabsTrigger value="coaches">Coaches</TabsTrigger>
@@ -60,8 +230,8 @@ export default function Admin() {
                       {court.name}
                     </CardTitle>
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" className="h-8 w-8"><Edit2 className="h-4 w-4"/></Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive"><Trash2 className="h-4 w-4"/></Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(court)}><Edit2 className="h-4 w-4"/></Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteCourt(court.id)}><Trash2 className="h-4 w-4"/></Button>
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -80,7 +250,7 @@ export default function Admin() {
 
           <TabsContent value="coaches">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {localCoaches.map(coach => (
+              {coaches.map(coach => (
                 <Card key={coach.id} className={coach.isAvailable ? "" : "opacity-75 bg-muted/20"}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -90,8 +260,10 @@ export default function Admin() {
                     <div className="flex items-center gap-2">
                        <Switch 
                           checked={coach.isAvailable} 
-                          onCheckedChange={() => toggleCoachAvailability(coach.id)}
+                          onCheckedChange={() => updateCoach({...coach, isAvailable: !coach.isAvailable})}
                        />
+                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(coach)}><Edit2 className="h-4 w-4"/></Button>
+                       <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteCoach(coach.id)}><Trash2 className="h-4 w-4"/></Button>
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -132,7 +304,8 @@ export default function Admin() {
                         </div>
                         <div className="flex items-center gap-6">
                           <span className="font-bold">${item.price}</span>
-                          <Button variant="outline" size="sm">Edit</Button>
+                          <Button variant="outline" size="sm" onClick={() => openEdit(item)}>Edit</Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteEquipment(item.id)}><Trash2 className="h-4 w-4"/></Button>
                         </div>
                       </div>
                     ))}
@@ -166,7 +339,8 @@ export default function Admin() {
                           <span className="font-bold text-lg">
                             {rule.type === 'multiplier' ? `x${rule.value}` : `+$${rule.value}`}
                           </span>
-                          <Button variant="outline" size="sm">Edit</Button>
+                          <Button variant="outline" size="sm" onClick={() => openEdit(rule)}>Edit</Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deletePricingRule(rule.id)}><Trash2 className="h-4 w-4"/></Button>
                         </div>
                       </div>
                     ))}

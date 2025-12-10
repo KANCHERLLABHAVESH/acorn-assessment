@@ -1,5 +1,5 @@
 import Layout from "@/components/layout";
-import { courts } from "@/lib/mockData";
+import { useData } from "@/lib/data-provider";
 import CourtCard from "@/components/court-card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Courts() {
+  const { courts } = useData();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
 
