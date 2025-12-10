@@ -1,7 +1,7 @@
 import Layout from "@/components/layout";
 import { useRoute, Link } from "wouter";
 import { useData } from "@/lib/data-provider";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -23,6 +23,10 @@ export default function Booking() {
   const courtId = params?.id;
   const court = courts.find(c => c.id === courtId);
   const { toast } = useToast();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [courtId]);
 
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedSlots, setSelectedSlots] = useState<string[]>([]);

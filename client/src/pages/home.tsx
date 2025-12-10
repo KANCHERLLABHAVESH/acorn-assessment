@@ -11,6 +11,9 @@ import { Badge } from "@/components/ui/badge";
 export default function Home() {
   const { courts } = useData();
   const featuredCourts = courts.slice(0, 3);
+  
+  const indoorCount = courts.filter(c => c.isIndoor).length;
+  const outdoorCount = courts.filter(c => !c.isIndoor).length;
 
   return (
     <Layout>
@@ -58,11 +61,11 @@ export default function Home() {
         <div className="container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="text-center">
-              <div className="text-4xl font-display font-bold text-primary mb-1">12</div>
+              <div className="text-4xl font-display font-bold text-primary mb-1">{indoorCount}</div>
               <div className="text-sm text-muted-foreground uppercase tracking-wider font-medium">Indoor Courts</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-display font-bold text-primary mb-1">4</div>
+              <div className="text-4xl font-display font-bold text-primary mb-1">{outdoorCount}</div>
               <div className="text-sm text-muted-foreground uppercase tracking-wider font-medium">Outdoor Courts</div>
             </div>
             <div className="text-center">
@@ -98,24 +101,6 @@ export default function Home() {
               <CourtCard key={court.id} court={court} />
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 bg-primary text-primary-foreground relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-black/10 -skew-x-12 translate-x-1/4" />
-        <div className="container relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">NEED A COACH?</h2>
-            <p className="text-primary-foreground/90 text-lg max-w-lg">
-              Level up your game with our certified badminton professionals. Personalized training sessions available with your booking.
-            </p>
-          </div>
-          <Link href="/courts">
-            <Button size="lg" variant="secondary" className="h-14 px-8 text-lg font-bold">
-              Find a Coach
-            </Button>
-          </Link>
         </div>
       </section>
     </Layout>

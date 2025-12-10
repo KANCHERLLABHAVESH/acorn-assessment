@@ -90,6 +90,10 @@ export default function Admin() {
               <Input type="number" className="col-span-3" value={editingItem?.basePrice || ""} onChange={e => setEditingItem({...editingItem, basePrice: parseFloat(e.target.value)})} />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Image URL</Label>
+              <Input className="col-span-3" value={editingItem?.image || ""} onChange={e => setEditingItem({...editingItem, image: e.target.value})} placeholder="https://..." />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Type</Label>
               <Select value={editingItem?.type || "Badminton"} onValueChange={v => setEditingItem({...editingItem, type: v})}>
                  <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
@@ -115,6 +119,10 @@ export default function Admin() {
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Rate/Hr</Label>
               <Input type="number" className="col-span-3" value={editingItem?.hourlyRate || ""} onChange={e => setEditingItem({...editingItem, hourlyRate: parseFloat(e.target.value)})} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">Image URL</Label>
+              <Input className="col-span-3" value={editingItem?.image || ""} onChange={e => setEditingItem({...editingItem, image: e.target.value})} placeholder="https://..." />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Specialty</Label>

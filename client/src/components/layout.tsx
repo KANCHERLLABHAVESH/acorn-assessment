@@ -129,9 +129,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
           </div>
-          <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-            © 2024 CourtZone. All rights reserved.
-          </div>
         </div>
       </footer>
     </div>
