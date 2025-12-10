@@ -8,6 +8,9 @@ import Home from "@/pages/home";
 import Courts from "@/pages/courts";
 import Booking from "@/pages/booking";
 import Admin from "@/pages/admin";
+import Login from "@/pages/login";
+import Signup from "@/pages/signup";
+import { AuthProvider } from "@/lib/auth";
 
 function Router() {
   return (
@@ -16,6 +19,8 @@ function Router() {
       <Route path="/courts" component={Courts} />
       <Route path="/book/:id" component={Booking} />
       <Route path="/admin" component={Admin} />
+      <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -24,10 +29,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -19,6 +19,7 @@ export interface Coach {
   specialty: CourtType;
   hourlyRate: number;
   image: string;
+  isAvailable: boolean; // Added field
 }
 
 export interface Equipment {
@@ -71,13 +72,15 @@ export const courts: Court[] = [
   },
 ];
 
-export const coaches: Coach[] = [
+// Made mutable for admin updates in mock environment
+export let coaches: Coach[] = [
   {
     id: "coach1",
     name: "David Chen",
     specialty: "Badminton",
     hourlyRate: 45,
     image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200&h=200",
+    isAvailable: true,
   },
   {
     id: "coach2",
@@ -85,6 +88,7 @@ export const coaches: Coach[] = [
     specialty: "Badminton",
     hourlyRate: 50,
     image: "https://images.unsplash.com/photo-1619895862022-09114b41f16f?auto=format&fit=crop&q=80&w=200&h=200",
+    isAvailable: true,
   },
 ];
 

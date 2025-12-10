@@ -29,6 +29,9 @@ export default function Booking() {
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Filter available coaches
+  const availableCoaches = coaches.filter(c => c.isAvailable && c.specialty === court?.type);
+
   // Pricing Engine Logic
   const priceBreakdown = useMemo(() => {
     if (!court || !date || !selectedSlot) return null;
@@ -192,11 +195,15 @@ export default function Booking() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">No Coach</SelectItem>
-                      {coaches.filter(c => c.specialty === court.type).map(coach => (
-                        <SelectItem key={coach.id} value={coach.id}>
-                          {coach.name} (+${coach.hourlyRate}/hr)
-                        </SelectItem>
-                      ))}
+                      {availableCoaches.length > 0 ? (
+                        availableCoaches.map(coach => (
+                          <SelectItem key={coach.id} value={coach.id}>
+                            {coach.name} (+${coach.hourlyRate}/hr)
+                          </SelectItem>
+                        ))
+                      ) : (
+                         <SelectItem value="unavailable" disabled>No coaches available</SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                   {selectedCoach !== "none" && (

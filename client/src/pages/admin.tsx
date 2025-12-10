@@ -3,9 +3,33 @@ import { courts, coaches, equipment, pricingRules } from "@/lib/mockData";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit2, Trash2, TrendingUp, Users, Package, Settings } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Plus, Edit2, Trash2, TrendingUp, Users, Package, Settings, Circle } from "lucide-react";
+import { useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { Redirect } from "wouter";
 
 export default function Admin() {
+  const { isAdmin } = useAuth();
+  // Local state for coaches to simulate availability toggling
+  const [localCoaches, setLocalCoaches] = useState(coaches);
+
+  if (!isAdmin) {
+    return <Redirect to="/login" />;
+  }
+
+  const toggleCoachAvailability = (id: string) => {
+    setLocalCoaches(prev => prev.map(coach => 
+      coach.id === id ? { ...coach, isAvailable: !coach.isAvailable } : coach
+    ));
+    // In a real app, this would be an API call
+    // Updating the mock data reference for other components (hack for prototype)
+    const coachIndex = coaches.findIndex(c => c.id === id);
+    if (coachIndex !== -1) {
+      coaches[coachIndex].isAvailable = !coaches[coachIndex].isAvailable;
+    }
+  };
+
   return (
     <Layout>
       <div className="container py-8">
@@ -19,7 +43,7 @@ export default function Admin() {
           </Button>
         </div>
 
-        <Tabs defaultValue="courts" className="space-y-6">
+        <Tabs defaultValue="coaches" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 lg:w-[400px]">
             <TabsTrigger value="courts">Courts</TabsTrigger>
             <TabsTrigger value="coaches">Coaches</TabsTrigger>
@@ -56,20 +80,29 @@ export default function Admin() {
 
           <TabsContent value="coaches">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {coaches.map(coach => (
-                <Card key={coach.id}>
+              {localCoaches.map(coach => (
+                <Card key={coach.id} className={coach.isAvailable ? "" : "opacity-75 bg-muted/20"}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">
+                    <CardTitle className="text-sm font-medium flex items-center gap-2">
                       {coach.name}
+                      <span className={`flex h-2 w-2 rounded-full ${coach.isAvailable ? 'bg-green-500' : 'bg-red-500'}`} />
                     </CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex items-center gap-2">
+                       <Switch 
+                          checked={coach.isAvailable} 
+                          onCheckedChange={() => toggleCoachAvailability(coach.id)}
+                       />
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-4 mb-4">
-                      <img src={coach.image} className="w-12 h-12 rounded-full object-cover" alt={coach.name} />
+                      <img src={coach.image} className={`w-12 h-12 rounded-full object-cover ${!coach.isAvailable && 'grayscale'}`} alt={coach.name} />
                       <div>
                         <div className="text-2xl font-bold">${coach.hourlyRate}/hr</div>
                         <p className="text-xs text-muted-foreground">{coach.specialty}</p>
+                        <p className="text-xs font-medium mt-1">
+                          {coach.isAvailable ? "Available for booking" : "Currently Unavailable"}
+                        </p>
                       </div>
                     </div>
                   </CardContent>
