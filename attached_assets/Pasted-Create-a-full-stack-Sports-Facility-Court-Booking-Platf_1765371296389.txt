@@ -1,0 +1,150 @@
+Create a full-stack Sports Facility Court Booking Platform with the following exact features and clean modern UI:
+
+🎯 Core Requirements
+➤ Multi-Resource Booking System
+
+When the user books a slot, the backend must check availability of ALL the following:
+
+Court
+
+Equipment (rackets/shoes)
+
+Coach
+
+If any one is unavailable → booking should fail.
+
+Include time slot overlap logic to avoid double booking.
+
+💸 Dynamic Pricing Engine
+
+Admin can add pricing rules such as:
+
+Peak hours multiplier
+
+Weekend multiplier
+
+Holiday pricing
+
+Indoor court premium
+
+Equipment add-on prices
+
+Coach additional fee
+
+The frontend must show live updated price using the backend pricing engine.
+
+Price breakdown must include:
+
+basePrice  
+peakHourFee  
+equipmentFee  
+coachFee  
+total
+
+🧱 Backend Requirements (Node.js + Express + MongoDB)
+Models:
+
+Court
+
+Coach
+
+Equipment
+
+PricingRule
+
+Booking
+
+User
+
+APIs:
+GET /courts
+POST /admin/courts
+
+GET /equipment
+POST /admin/equipment
+
+GET /coaches
+POST /admin/coaches
+
+GET /pricing-rules
+POST /admin/pricing-rules
+
+POST /bookings    // includes availability & pricing engine
+GET /bookings     // admin booking calendar
+
+Logic:
+
+Multi-resource availability check
+
+Time overlap detection
+
+Price calculation using active pricing rules
+
+Atomic booking creation
+
+🖥️ Frontend Requirements (React + Tailwind CSS)
+User Side:
+
+Landing page
+
+Court listing
+
+Day-wise time slot selector
+
+Booking form with:
+
+Equipment selection
+
+Coach selection
+
+Live price display
+
+Booking confirmation page
+
+Admin Side:
+
+Admin login
+
+Courts CRUD pages
+
+Coaches CRUD pages
+
+Equipment CRUD pages
+
+Pricing rules management
+
+Booking calendar view
+
+🎨 UI / UX Guidelines
+
+Create a clean and modern interface with:
+
+Attractive sports theme
+
+Tailwind CSS styling
+
+Smooth animations (hover effects, modal transitions)
+
+Reusable components (Button, Input, Modal, Card, Table)
+
+Fully responsive design for mobile & desktop
+
+Simple and intuitive navigation
+
+📁 Folder Structure
+/backend
+   /models
+   /controllers
+   /routes
+   /config
+   server.js
+
+/frontend
+   /src
+      /components
+      /pages
+      /services
+      App.jsx
+
+
+Include README instructions for running both frontend and backend.
