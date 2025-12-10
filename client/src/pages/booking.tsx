@@ -24,7 +24,7 @@ export default function Booking() {
   const { toast } = useToast();
 
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [selectedSlots, setSelectedSlots] = useState<string[]>([]);
   const [selectedCoach, setSelectedCoach] = useState<string>("none");
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -32,44 +32,95 @@ export default function Booking() {
   // Filter available coaches
   const availableCoaches = coaches.filter(c => c.isAvailable && c.specialty === court?.type);
 
+  // Handle slot selection with continuity logic
+  const handleSlotClick = (slot: string) => {
+    const hour = parseInt(slot.split(":")[0]);
+    
+    if (selectedSlots.length === 0) {
+      setSelectedSlots([slot]);
+      return;
+    }
+
+    const hours = selectedSlots.map(s => parseInt(s.split(":")[0])).sort((a, b) => a - b);
+    const min = hours[0];
+    const max = hours[hours.length - 1];
+
+    if (selectedSlots.includes(slot)) {
+      // If clicking an already selected slot
+      if (hour === min) {
+        // Unselect first slot
+        setSelectedSlots(selectedSlots.filter(s => s !== slot));
+      } else if (hour === max) {
+        // Unselect last slot
+        setSelectedSlots(selectedSlots.filter(s => s !== slot));
+      } else {
+        // Clicking middle slot -> Reset to just this slot (or clear, but reset is safer UX)
+        setSelectedSlots([slot]);
+      }
+      return;
+    }
+
+    // Adding a new slot
+    if (hour === min - 1 || hour === max + 1) {
+      // Continuous - Add it
+      const newSlots = [...selectedSlots, slot].sort();
+      setSelectedSlots(newSlots);
+    } else {
+      // Gap detected or non-continuous -> Reset to just the new slot
+      setSelectedSlots([slot]);
+    }
+  };
+
   // Pricing Engine Logic
   const priceBreakdown = useMemo(() => {
-    if (!court || !date || !selectedSlot) return null;
+    if (!court || !date || selectedSlots.length === 0) return null;
 
-    let base = court.basePrice;
-    let multipliers = [];
+    let totalBase = 0;
+    let totalMultipliers = 0; // Just for display sum or tracking
     let fees = [];
 
-    // 1. Weekend Rule
-    if (isWeekend(date)) {
-      const rule = pricingRules.find(r => r.condition === "weekend");
-      if (rule) {
-        multipliers.push({ name: rule.name, value: rule.value });
-      }
-    }
+    // Calculate per-slot costs
+    let slotsTotal = 0;
 
-    // 2. Peak Hours Rule (Simple check for evening slots)
-    const hour = parseInt(selectedSlot.split(":")[0]);
-    if (hour >= 18 && hour <= 21) {
-      const rule = pricingRules.find(r => r.condition === "peak_hours");
-      if (rule) {
-        multipliers.push({ name: rule.name, value: rule.value });
-      }
-    }
+    selectedSlots.forEach(slot => {
+      let slotRate = court.basePrice;
+      const hour = parseInt(slot.split(":")[0]);
 
-    // Calculate hourly rate with multipliers
-    let currentRate = base;
-    multipliers.forEach(m => {
-      currentRate *= m.value;
+      // 1. Weekend Rule
+      if (isWeekend(date)) {
+        const rule = pricingRules.find(r => r.condition === "weekend");
+        if (rule) {
+          slotRate *= rule.value;
+        }
+      }
+
+      // 2. Peak Hours Rule
+      if (hour >= 18 && hour <= 21) {
+        const rule = pricingRules.find(r => r.condition === "peak_hours");
+        if (rule) {
+          slotRate *= rule.value;
+        }
+      }
+      
+      slotsTotal += slotRate;
     });
 
-    // 3. Coach Fee
+    const avgHourlyRate = slotsTotal / selectedSlots.length;
+
+    // 3. Coach Fee (Hourly * Number of Slots)
     const coach = coaches.find(c => c.id === selectedCoach);
     if (coach) {
-      fees.push({ name: `Coach: ${coach.name}`, amount: coach.hourlyRate });
+      fees.push({ 
+        name: `Coach: ${coach.name}`, 
+        amount: coach.hourlyRate * selectedSlots.length 
+      });
     }
 
-    // 4. Equipment Fee
+    // 4. Equipment Fee (Flat per session or per hour? Let's do per session/booking for simplicity as they are "rentals")
+    // If we want to match previous logic which added to "hourly rate", it implies per hour.
+    // Let's assume Equipment is PER BOOKING (Fixed Fee) for this implementation to distinguish it.
+    // OR keep it per hour if that's standard. Let's do Per Booking for equipment to be user friendly.
+    // Actually, normally you rent shoes for the session.
     selectedEquipment.forEach(eqId => {
       const item = equipment.find(e => e.id === eqId);
       if (item) {
@@ -78,22 +129,22 @@ export default function Booking() {
     });
 
     const totalFees = fees.reduce((acc, curr) => acc + curr.amount, 0);
-    const total = currentRate + totalFees;
+    const total = slotsTotal + totalFees;
 
     return {
-      base,
-      multipliers,
+      base: court.basePrice,
+      slotsCount: selectedSlots.length,
+      avgHourlyRate, // Display average if mixed
       fees,
-      hourlyRate: currentRate,
       total
     };
-  }, [court, date, selectedSlot, selectedCoach, selectedEquipment]);
+  }, [court, date, selectedSlots, selectedCoach, selectedEquipment]);
 
   const handleBooking = () => {
-    if (!date || !selectedSlot) {
+    if (!date || selectedSlots.length === 0) {
       toast({
         title: "Missing Information",
-        description: "Please select a date and time slot.",
+        description: "Please select a date and at least one time slot.",
         variant: "destructive"
       });
       return;
@@ -104,11 +155,11 @@ export default function Booking() {
     setTimeout(() => {
       setIsProcessing(false);
       toast({
-        title: "Booking Confirmed! 🎾",
-        description: `You have successfully booked ${court?.name} for ${format(date, "MMM dd")} at ${selectedSlot}.`,
+        title: "Booking Confirmed! 🏸",
+        description: `You have successfully booked ${court?.name} for ${selectedSlots.length} hour(s) on ${format(date, "MMM dd")}.`,
       });
       // Reset form
-      setSelectedSlot(null);
+      setSelectedSlots([]);
       setSelectedCoach("none");
       setSelectedEquipment([]);
     }, 1500);
@@ -166,9 +217,9 @@ export default function Booking() {
                     {TIME_SLOTS.map(slot => (
                       <Button
                         key={slot}
-                        variant={selectedSlot === slot ? "default" : "outline"}
-                        className={selectedSlot === slot ? "bg-primary hover:bg-primary/90" : ""}
-                        onClick={() => setSelectedSlot(slot)}
+                        variant={selectedSlots.includes(slot) ? "default" : "outline"}
+                        className={selectedSlots.includes(slot) ? "bg-primary hover:bg-primary/90" : ""}
+                        onClick={() => handleSlotClick(slot)}
                       >
                         {slot}
                       </Button>
@@ -273,21 +324,19 @@ export default function Booking() {
                       <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Base Rate</span>
-                          <span>${priceBreakdown.base.toFixed(2)}</span>
+                          <span>${priceBreakdown.base.toFixed(2)}/hr</span>
                         </div>
                         
-                        {priceBreakdown.multipliers.map((m, idx) => (
-                          <div key={idx} className="flex justify-between text-orange-600">
-                            <span>{m.name}</span>
-                            <span>x{m.value}</span>
-                          </div>
-                        ))}
+                        <div className="flex justify-between font-medium text-primary">
+                          <span>Selected Hours</span>
+                          <span>{priceBreakdown.slotsCount} hrs</span>
+                        </div>
 
                         <Separator className="my-2"/>
 
                         <div className="flex justify-between font-medium">
-                          <span>Hourly Rate</span>
-                          <span>${priceBreakdown.hourlyRate.toFixed(2)}</span>
+                          <span>Avg. Hourly Rate</span>
+                          <span>${priceBreakdown.avgHourlyRate.toFixed(2)}</span>
                         </div>
                         
                         <div className="py-2 space-y-2">
@@ -316,7 +365,7 @@ export default function Booking() {
                   <Button 
                     className="w-full h-12 text-lg mt-4" 
                     size="lg"
-                    disabled={!selectedSlot || isProcessing}
+                    disabled={selectedSlots.length === 0 || isProcessing}
                     onClick={handleBooking}
                   >
                     {isProcessing ? (
