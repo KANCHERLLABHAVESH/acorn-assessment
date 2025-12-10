@@ -1,16 +1,15 @@
-import heroImage from "@assets/generated_images/dynamic_sports_facility_hero_image_with_tennis_players.png";
-import tennisCourt from "@assets/generated_images/professional_tennis_court_surface.png";
-import badmintonCourt from "@assets/generated_images/indoor_badminton_court.png";
-import basketballCourt from "@assets/generated_images/indoor_basketball_court.png";
+import heroImage from "@assets/generated_images/action_shot_of_badminton_game.png";
+import indoorCourt from "@assets/generated_images/indoor_badminton_court.png";
+import outdoorCourt from "@assets/generated_images/outdoor_badminton_court.png";
 
-export type CourtType = "Tennis" | "Badminton" | "Basketball";
+export type CourtType = "Badminton";
 
 export interface Court {
   id: string;
   name: string;
   type: CourtType;
   image: string;
-  basePrice: number; // Price per hour
+  basePrice: number;
   isIndoor: boolean;
 }
 
@@ -26,7 +25,7 @@ export interface Equipment {
   id: string;
   name: string;
   price: number;
-  type: "Racket" | "Shoes" | "Ball";
+  type: "Racket" | "Shoes" | "Shuttlecock";
 }
 
 export interface PricingRule {
@@ -40,42 +39,34 @@ export interface PricingRule {
 export const courts: Court[] = [
   {
     id: "c1",
-    name: "Centre Court",
-    type: "Tennis",
-    image: tennisCourt,
-    basePrice: 50,
-    isIndoor: false,
+    name: "Premier Indoor Court 1",
+    type: "Badminton",
+    image: indoorCourt,
+    basePrice: 40,
+    isIndoor: true,
   },
   {
     id: "c2",
-    name: "Court 2",
-    type: "Tennis",
-    image: tennisCourt,
+    name: "Premier Indoor Court 2",
+    type: "Badminton",
+    image: indoorCourt,
     basePrice: 40,
-    isIndoor: false,
+    isIndoor: true,
   },
   {
     id: "c3",
-    name: "Indoor Arena 1",
+    name: "Garden Court (Outdoor)",
     type: "Badminton",
-    image: badmintonCourt,
-    basePrice: 30,
-    isIndoor: true,
+    image: outdoorCourt,
+    basePrice: 25,
+    isIndoor: false,
   },
   {
     id: "c4",
-    name: "Indoor Arena 2",
+    name: "Pro Arena Center",
     type: "Badminton",
-    image: badmintonCourt,
-    basePrice: 30,
-    isIndoor: true,
-  },
-  {
-    id: "c5",
-    name: "Main Hall",
-    type: "Basketball",
-    image: basketballCourt,
-    basePrice: 80,
+    image: indoorCourt,
+    basePrice: 55,
     isIndoor: true,
   },
 ];
@@ -83,37 +74,30 @@ export const courts: Court[] = [
 export const coaches: Coach[] = [
   {
     id: "coach1",
-    name: "Sarah Jenkins",
-    specialty: "Tennis",
-    hourlyRate: 60,
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200&h=200",
-  },
-  {
-    id: "coach2",
-    name: "Mike Ross",
-    specialty: "Basketball",
-    hourlyRate: 50,
-    image: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&q=80&w=200&h=200",
-  },
-  {
-    id: "coach3",
     name: "David Chen",
     specialty: "Badminton",
     hourlyRate: 45,
     image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200&h=200",
   },
+  {
+    id: "coach2",
+    name: "Sarah Lee",
+    specialty: "Badminton",
+    hourlyRate: 50,
+    image: "https://images.unsplash.com/photo-1619895862022-09114b41f16f?auto=format&fit=crop&q=80&w=200&h=200",
+  },
 ];
 
 export const equipment: Equipment[] = [
-  { id: "eq1", name: "Pro Tennis Racket", price: 15, type: "Racket" },
-  { id: "eq2", name: "Badminton Racket", price: 10, type: "Racket" },
-  { id: "eq3", name: "Basketball", price: 5, type: "Ball" },
-  { id: "eq4", name: "Court Shoes", price: 12, type: "Shoes" },
+  { id: "eq1", name: "Yonex Pro Racket", price: 10, type: "Racket" },
+  { id: "eq2", name: "Standard Racket", price: 5, type: "Racket" },
+  { id: "eq3", name: "Nylon Shuttlecock (Tube)", price: 8, type: "Shuttlecock" },
+  { id: "eq4", name: "Pro Court Shoes", price: 12, type: "Shoes" },
 ];
 
 export const pricingRules: PricingRule[] = [
-  { id: "pr1", name: "Weekend Surge", type: "multiplier", value: 1.2, condition: "weekend" },
-  { id: "pr2", name: "Peak Hours (6PM-9PM)", type: "multiplier", value: 1.5, condition: "peak_hours" },
+  { id: "pr1", name: "Weekend Surge", type: "multiplier", value: 1.15, condition: "weekend" },
+  { id: "pr2", name: "Prime Time (6PM-10PM)", type: "multiplier", value: 1.25, condition: "peak_hours" },
 ];
 
 export const heroAsset = heroImage;

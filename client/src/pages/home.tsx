@@ -2,9 +2,10 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { ArrowRight, Trophy, Clock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Trophy, Zap, MapPin } from "lucide-react";
 import { heroAsset, courts } from "@/lib/mockData";
 import CourtCard from "@/components/court-card";
+import { Badge } from "@/components/ui/badge";
 
 export default function Home() {
   const featuredCourts = courts.slice(0, 3);
@@ -12,38 +13,37 @@ export default function Home() {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
             src={heroAsset}
-            alt="Sports Facility"
+            alt="Badminton Smash"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+          <div className="absolute inset-0 bg-black/40" />
         </div>
 
-        <div className="container relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="container relative z-10 text-center">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-3xl mx-auto"
           >
-            <h1 className="text-5xl md:text-7xl font-display font-bold leading-tight mb-6 text-foreground">
-              ELEVATE YOUR <br />
-              <span className="text-primary">GAME TODAY</span>
+            <Badge variant="outline" className="mb-6 text-white border-white/30 px-4 py-1 text-sm tracking-widest bg-black/20 backdrop-blur-md">
+              PREMIER BADMINTON CLUB
+            </Badge>
+            <h1 className="text-6xl md:text-8xl font-display font-bold leading-none mb-6 text-white tracking-tighter">
+              SMASH <span className="text-primary text-stroke-white">HARDER</span>
             </h1>
-            <p className="text-xl text-muted-foreground mb-8 max-w-lg">
-              Premium courts, professional coaches, and world-class equipment. Book your slot in seconds and start playing.
+            <p className="text-xl md:text-2xl text-white/90 mb-10 font-light max-w-2xl mx-auto leading-relaxed">
+              Experience the best courts in town. Synthetic turf, pro lighting, and seamless booking.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/courts">
-                <Button size="lg" className="text-lg px-8 h-14">
-                  Find a Court <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/admin">
-                <Button variant="outline" size="lg" className="text-lg px-8 h-14 bg-background/50 backdrop-blur">
-                  Admin Access
+                <Button size="lg" className="text-lg px-10 h-16 rounded-full font-bold tracking-wide shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all hover:scale-105">
+                  BOOK A COURT
                 </Button>
               </Link>
             </div>
@@ -51,30 +51,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-24 bg-muted/30">
+      {/* Quick Stats/Features */}
+      <section className="py-12 border-b bg-muted/20">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="flex flex-col items-center text-center p-6 bg-background rounded-lg shadow-sm border border-border/50">
-              <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4">
-                <Trophy className="h-6 w-6" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">Pro-Grade Facilities</h3>
-              <p className="text-muted-foreground">International standard courts maintained daily for peak performance.</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="text-center">
+              <div className="text-4xl font-display font-bold text-primary mb-1">12</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider font-medium">Indoor Courts</div>
             </div>
-            <div className="flex flex-col items-center text-center p-6 bg-background rounded-lg shadow-sm border border-border/50">
-              <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4">
-                <Clock className="h-6 w-6" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">Instant Booking</h3>
-              <p className="text-muted-foreground">Real-time availability checking and instant confirmation system.</p>
+            <div className="text-center">
+              <div className="text-4xl font-display font-bold text-primary mb-1">4</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider font-medium">Outdoor Courts</div>
             </div>
-            <div className="flex flex-col items-center text-center p-6 bg-background rounded-lg shadow-sm border border-border/50">
-              <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4">
-                <ShieldCheck className="h-6 w-6" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">Expert Coaching</h3>
-              <p className="text-muted-foreground">Book sessions with certified professionals to improve your game.</p>
+            <div className="text-center">
+              <div className="text-4xl font-display font-bold text-primary mb-1">24/7</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider font-medium">Access</div>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl font-display font-bold text-primary mb-1">PRO</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider font-medium">Coaching</div>
             </div>
           </div>
         </div>
@@ -83,21 +78,42 @@ export default function Home() {
       {/* Featured Courts */}
       <section className="py-24">
         <div className="container">
-          <div className="flex justify-between items-end mb-12">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
             <div>
-              <h2 className="text-4xl font-bold mb-2">FEATURED COURTS</h2>
-              <p className="text-muted-foreground">Most popular facilities this week</p>
+              <h2 className="text-4xl font-display font-bold mb-3 uppercase">Top Rated Courts</h2>
+              <p className="text-muted-foreground">Book the most popular badminton arenas near you</p>
             </div>
             <Link href="/courts">
-              <Button variant="ghost">View All Courts <ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button variant="outline" className="group">
+                View All Courts 
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Button>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {featuredCourts.map((court) => (
               <CourtCard key={court.id} court={court} />
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 bg-primary text-primary-foreground relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-black/10 -skew-x-12 translate-x-1/4" />
+        <div className="container relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
+          <div>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">NEED A COACH?</h2>
+            <p className="text-primary-foreground/90 text-lg max-w-lg">
+              Level up your game with our certified badminton professionals. Personalized training sessions available with your booking.
+            </p>
+          </div>
+          <Link href="/courts">
+            <Button size="lg" variant="secondary" className="h-14 px-8 text-lg font-bold">
+              Find a Coach
+            </Button>
+          </Link>
         </div>
       </section>
     </Layout>
